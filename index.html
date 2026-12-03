@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heap Sort Visualization</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Page Header -->
+    <header class="page-header">
+      <h1>Heap Sort Visualization</h1>
+    </header>
+
+    <!-- Main Visualizer Container -->
+    <main class="visualizer-card" id="visualizerCard">
+      <!-- Top Control Bar -->
+      <section class="control-bar" aria-label="Heap Sort Controls">
+        <div class="control-group key-input-group">
+          <label for="keyInput" class="key-label">Key</label>
+          <input
+            type="number"
+            id="keyInput"
+            class="key-input"
+            step="1"
+            autocomplete="off"
+            aria-label="Key value to insert or delete"
+          />
+          <button type="button" id="insertBtn" class="btn btn-green">
+            Insert Key
+          </button>
+          <button type="button" id="deleteBtn" class="btn btn-outline-danger">
+            Delete Key
+          </button>
+        </div>
+
+        <div class="control-group action-buttons-group">
+          <div class="sort-wrapper">
+            <span class="sort-caption">Initiate Heap Sorting Procedure</span>
+            <button type="button" id="sortBtn" class="btn btn-red">
+              Sort
+            </button>
+          </div>
+          <button type="button" id="clearBtn" class="btn btn-green">
+            Clear
+          </button>
+          <button type="button" id="traceBtn" class="btn btn-green btn-trace" aria-pressed="false" aria-expanded="false">
+            Trace
+          </button>
+        </div>
+
+        <div class="control-group selector-group heap-type-group" role="radiogroup" aria-label="Heap Type">
+          <span class="selector-title">Heap Type</span>
+          <div class="selector-options">
+            <label class="selector-option">
+              <input type="radio" name="heapType" value="max" checked />
+              <span>Max-Heap</span>
+            </label>
+            <label class="selector-option">
+              <input type="radio" name="heapType" value="min" />
+              <span>Min-Heap</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="control-group selector-group speed-group" role="radiogroup" aria-label="Visualization Speed">
+          <span class="selector-title">Visualization</span>
+          <div class="selector-options">
+            <label class="selector-option">
+              <input type="radio" name="speed" value="slow" />
+              <span>Slow</span>
+            </label>
+            <label class="selector-option">
+              <input type="radio" name="speed" value="medium" />
+              <span>Medium</span>
+            </label>
+            <label class="selector-option">
+              <input type="radio" name="speed" value="fast" checked />
+              <span>Fast</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="control-group exit-group">
+          <button type="button" id="exitBtn" class="btn btn-exit" title="Exit active session">
+            <span class="exit-icon" aria-hidden="true"></span>
+            <span>Exit</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Status Banner -->
+      <section class="status-banner" id="statusBanner" role="status" aria-live="polite">
+        <span id="statusText">READY: Enter a number in Key and press Enter or click Insert Key to begin.</span>
+      </section>
+
+      <!-- Post-Sort Verification Banner (hidden until sort finishes) -->
+      <section class="verification-banner hidden" id="verificationBanner" role="status" aria-live="polite">
+        <span class="verification-badge" id="verificationBadge"></span>
+        <span class="verification-message" id="verificationMessage"></span>
+      </section>
+
+      <!-- Counters & Array Section -->
+      <section class="array-section" aria-label="Array Representation">
+        <div class="counters-row">
+          <div class="counter-item">
+            <span class="counter-label">Unsorted Keys:</span>
+            <span class="counter-value" id="unsortedCount">0</span>
+          </div>
+          <div class="counter-item">
+            <span class="counter-label">Sorted Keys:</span>
+            <span class="counter-value" id="sortedCount">0</span>
+          </div>
+        </div>
+
+        <div class="array-viewport" id="arrayViewport">
+          <div class="array-grid" id="arrayGrid"></div>
+          <div class="array-anim-layer" id="arrayAnimLayer" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- Binary Tree Heap Section -->
+      <section class="tree-section" aria-label="Binary Heap Tree Representation">
+        <div class="tree-header">
+          <span>Unsorted Subarray Heap Size: <strong id="heapSizeCount">0</strong></span>
+        </div>
+
+        <div class="tree-canvas-wrap" id="treeCanvasWrap">
+          <svg id="treeSvg" class="tree-svg" role="img" aria-label="Binary Heap Tree"></svg>
+          <div id="treeEmptyState" class="tree-empty-state">
+            No keys in heap. Type a number above and press <strong>Enter</strong> or click <strong>Insert Key</strong>.
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend-bar" aria-label="Color Legend">
+          <div class="legend-item">
+            <span class="legend-swatch swatch-fixing"></span>
+            <span>Moving to spot</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-swatch swatch-swapping"></span>
+            <span>Swapping</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-swatch swatch-unsorted"></span>
+            <span>Left to sort</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-swatch swatch-sorted"></span>
+            <span>Sorted</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Collapsible Step Trace Log -->
+      <section class="trace-panel hidden" id="tracePanel" aria-label="Step Trace Log">
+        <div class="trace-header">
+          <div class="trace-title-group">
+            <h2>Step Trace</h2>
+            <span class="trace-count" id="traceCount">0 steps</span>
+          </div>
+          <button type="button" id="clearTraceBtn" class="btn-subtle">Clear Log</button>
+        </div>
+        <ol class="trace-list" id="traceList">
+          <li class="trace-empty" id="traceEmpty">No steps recorded yet. Insert keys or click Sort to trace steps.</li>
+        </ol>
+      </section>
+    </main>
+
+    <!-- Exit Confirmation State -->
+    <section class="exit-screen hidden" id="exitScreen" role="dialog" aria-labelledby="exitTitle">
+      <div class="exit-card">
+        <div class="exit-check-circle" aria-hidden="true">&#10003;</div>
+        <h2 id="exitTitle">Session Ended</h2>
+        <p id="exitSummary">
+          You have exited the active Heap Sort Visualization session. All animations have been stopped.
+        </p>
+        <div class="exit-actions">
+          <button type="button" id="reopenBtn" class="btn btn-green">Start New Session</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
